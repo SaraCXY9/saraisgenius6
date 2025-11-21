@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博主个人主页 - 视频合集展示</title>
+    <style>
+        /* 原有的CSS样式保持不变 */
+        /* ==================== 1. 基础和布局样式 ==================== */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+        /* 头部导航条 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: #ffffff;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .login-btn {
+            background-color: #fa5e6b; /* 类似 Pinterest 的主题色 */
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .login-btn:hover {
+            background-color: #e04a55;
+        }
+        .back-btn {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        .back-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* 博主信息区 */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px 30px;
+            text-align: center;
+        }
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 4px solid #ffffff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .signature {
+            color: #606770;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+        .contact {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #1877f2;
+        }
+
+        /* ==================== 2. 合集网格布局 ==================== */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px 40px;
+            width: 100%;
+        }
+
+        /* 响应式调整列数 */
+        @media (max-width: 1200px) {
+            .collection-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        }
+        @media (max-width: 768px) {
+            .collection-grid { 
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+                padding: 20px 15px;
+                gap: 15px;
+            }
+        }
+        @media (max-width: 480px) {
+            .collection-grid { 
+                grid-template-columns: 1fr; 
+                padding: 20px 10px;
+            }
+        }
+        
+        .collection-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .collection-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .collection-card video,
+        .collection-card img {
+            width: 100%;
+            height: 200px;
+            display: block;
+            object-fit: cover;
+        }
+        .collection-info {
+            padding: 15px;
+        }
+        .collection-info h3 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+        }
+        .collection-info p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .video-count {
+            display: inline-block;
+            background: #f0f2f5;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* ==================== 3. 合集详情页样式 ==================== */
+        .collection-detail {
+            display: none;
+            padding: 20px 40px;
+        }
+        .collection-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .collection-cover {
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 20px;
+        }
+        .collection-title {
+            font-size: 24px;
+            margin: 0 0 10px 0;
+        }
+        .collection-description {
+            color: #666;
+            margin: 0;
+        }
+
+        /* 视频网格布局 */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .video-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .video-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .video-card video {
+            width: 100%;
+            height: 150px;
+            display: block;
+            object-fit: cover;
+        }
+        .video-info {
+            padding: 10px;
+        }
+        .video-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+        }
+        .video-info p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* ==================== 4. 模态框/弹窗样式 ==================== */
+        .modal {
+            display: none; /* 默认隐藏 */
+            position: fixed;
+            z-index: 200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9); /* 半透明黑色背景 */
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; /* 居中显示 */
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .modal-video {
+            width: 100%;
+            max-height: 70vh;
+            display: block;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #fa5e6b;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* 登录弹窗 (与视频弹窗共用 modal 样式，仅内容不同) */
+        .login-form {
+            padding: 20px;
+            text-align: center;
+        }
+        .login-form h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .login-form input[type="text"], 
+        .login-form input[type="password"] {
+            width: 80%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .login-form button {
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* ==================== 5. 后台管理界面 (Admin) ==================== */
+        .admin-panel {
+            display: none; /* 默认隐藏 */
+            padding: 40px;
+            background-color: #ffffff;
+            margin: 20px auto;
+            max-width: 1000px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .admin-panel h2 {
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .admin-panel .form-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .admin-panel input[type="file"],
+        .admin-panel input[type="text"],
+        .admin-panel textarea {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .admin-panel button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .admin-panel button.danger {
+            background-color: #f44336;
+        }
+
+        /* 上传表单样式 */
+        .upload-form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        .upload-form input, 
+        .upload-form select {
+            margin-bottom: 10px;
+        }
+        
+        /* 合集管理样式 */
+        .collection-management {
+            margin-top: 20px;
+        }
+        .collection-item {
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .collection-item h4 {
+            margin-top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .video-list {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        .video-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .video-item:last-child {
+            border-bottom: none;
+        }
+        .edit-input {
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 60%;
+        }
+        
+        /* 加载提示 */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        /* 文件大小警告 */
+        .file-warning {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        /* 上传进度 */
+        .upload-progress {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        /* 视频加载状态 */
+        .video-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 150px;
+            background: #f5f5f5;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>我的商品主页</h1>
+        <div>
+            <button id="backButton" class="back-btn" style="display: none;">返回首页</button>
+            <button id="loginButton" class="login-btn">
+                <span id="loginText">登 录</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="profile-section" id="profileSection">
+        <img id="bloggerAvatar" class="avatar" src="https://via.placeholder.com/120/FF6347/FFFFFF?text=A" alt="博主头像">
+        <h2 id="bloggerName">Legolas 的好物分享</h2>
+        <p id="bloggerSignature" class="signature">
+            大家好，我是 Legolas！专注于挑选高性价比、实用性强的商品视频。
+            <br>
+            <span class="contact">联系方式：WeChat ID: legolas-vip | Email: legolas@example.com</span>
+        </p>
+    </div>
+
+    <!-- 首页合集展示 -->
+    <div class="collection-grid" id="collectionGrid">
+        <!-- 合集卡片将通过JavaScript动态生成 -->
+    </div>
+
+    <!-- 合集详情页 -->
+    <div class="collection-detail" id="collectionDetail">
+        <div class="collection-header">
+            <img id="collectionCover" class="collection-cover" src="" alt="合集封面">
+            <div>
+                <h2 id="collectionTitle" class="collection-title"></h2>
+                <p id="collectionDescription" class="collection-description"></p>
+            </div>
+        </div>
+        <div class="video-grid" id="collectionVideoGrid">
+            <!-- 合集视频将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <!-- 视频播放模态框 -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 id="modalVideoTitle"></h3>
+            <video id="modalVideoPlayer" class="modal-video" controls autoplay></video>
+        </div>
+    </div>
+
+    <!-- 登录模态框 -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <span class="close-btn login-close-btn">&times;</span>
+            <div class="login-form">
+                <h3>后台管理系统登录</h3>
+                <input type="text" id="username" placeholder="账号">
+                <input type="password" id="password" placeholder="密码">
+                <p id="loginMessage" style="color: red;"></p>
+                <button id="submitLogin">确 认 登 录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 后台管理面板 -->
+    <div id="adminPanel" class="admin-panel">
+        <h2>🚀 后台管理中心</h2>
+        
+        <div class="form-group">
+            <h3>1. 编辑博主信息</h3>
+            <p>当前博主名：<span id="currentBloggerName">Legolas 的好物分享</span></p>
+            <input type="text" id="editBloggerName" placeholder="输入新的博主名">
+            <button onclick="saveBloggerName()">保存博主名</button>
+        </div>
+        
+        <div class="form-group">
+            <h3>2. 编辑头像</h3>
+            <p>当前头像：<img id="adminAvatarPreview" src="https://via.placeholder.com/60/FF6347/FFFFFF?text=A" style="width: 60px; height: 60px; border-radius: 50%;"></p>
+            <input type="file" id="uploadAvatar" accept="image/*">
+            <button onclick="saveAvatar()">保存新头像</button>
+        </div>
+
+        <div class="form-group">
+            <h3>3. 编辑签名</h3>
+            <textarea id="editSignature" rows="4">大家好，我是 Legolas！专注于挑选高性价比、实用性强的商品视频。&#10;联系方式：WeChat ID: legolas-vip | Email: legolas@example.com</textarea>
+            <button onclick="saveSignature()">保存签名</button>
+        </div>
+
+        <div class="form-group">
+            <h3>4. 合集与视频管理</h3>
+            
+            <div class="upload-form">
+                <h4>创建新合集</h4>
+                <input type="text" id="newCollectionName" placeholder="合集名称">
+                <input type="text" id="newCollectionDescription" placeholder="合集描述">
+                <input type="file" id="newCollectionCover" accept="image/*">
+                <button onclick="createNewCollection()">创建合集</button>
+            </div>
+
+            <div class="upload-form">
+                <h4>上传视频到合集</h4>
+                <select id="targetCollection">
+                    <!-- 合集选项将通过JavaScript动态生成 -->
+                </select>
+                <input type="text" id="newVideoTitle" placeholder="视频标题">
+                <input type="file" id="newVideoFile" accept="video/*">
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <p class="file-warning">注意：视频文件将保存在浏览器本地数据库中，刷新页面不会丢失。</p>
+                <button onclick="uploadNewVideo()">上传视频</button>
+            </div>
+
+            <div class="collection-management">
+                <h4>管理现有合集</h4>
+                <div id="adminCollectionList">
+                    <!-- 合集管理列表将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <button class="danger" onclick="logout()">退出后台</button>
+    </div>
+
+    <script>
+        // ==================== JavaScript 交互逻辑 ====================
+
+        const ADMIN_USER = 'legolas';
+        const ADMIN_PASS = '12345';
+        let isLoggedIn = false;
+        let currentCollectionId = null;
+        let db = null;
+        let nextVideoId = 1000; // 全局视频ID计数器，避免不同合集中ID重复
+
+        // 初始化IndexedDB
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('VideoCollectionDB', 2); // 版本升级到2
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    const oldVersion = event.oldVersion;
+                    
+                    // 创建存储视频文件的对象存储
+                    if (!db.objectStoreNames.contains('videos')) {
+                        const videoStore = db.createObjectStore('videos', { keyPath: 'id' });
+                        videoStore.createIndex('collectionId', 'collectionId', { unique: false });
+                    }
+                    
+                    // 创建存储合集和视频元数据的对象存储
+                    if (!db.objectStoreNames.contains('collections')) {
+                        db.createObjectStore('collections', { keyPath: 'id' });
+                    }
+                    
+                    // 创建存储博主信息的对象存储
+                    if (!db.objectStoreNames.contains('blogger')) {
+                        db.createObjectStore('blogger', { keyPath: 'id' });
+                    }
+                    
+                    // 创建存储全局ID的对象存储
+                    if (!db.objectStoreNames.contains('counters')) {
+                        const counterStore = db.createObjectStore('counters', { keyPath: 'name' });
+                        counterStore.put({ name: 'videoId', value: 1000 });
+                    }
+                };
+            });
+        }
+
+        // 从本地存储加载数据或使用默认数据
+        let bloggerData = {
+            id: 1,
+            name: "Legolas 的好物分享",
+            avatar: "https://via.placeholder.com/120/FF6347/FFFFFF?text=A",
+            signature: "大家好，我是 Legolas！专注于挑选高性价比、实用性强的商品视频。<br><span class=\"contact\">联系方式：WeChat ID: legolas-vip | Email: legolas@example.com</span>"
+        };
+
+        let collectionsData = [
+            {
+                id: 1,
+                name: "数码好物推荐",
+                description: "最新最实用的数码产品推荐",
+                cover: "https://via.placeholder.com/300x200/4CAF50/FFFFFF?text=数码",
+                videos: [
+                    { id: 1, title: "超强降噪蓝牙耳机", display: true },
+                    { id: 2, title: "多功能智能手表", display: true },
+                    { id: 3, title: "便携式高清投影仪", display: true }
+                ]
+            },
+            {
+                id: 2,
+                name: "家居生活必备",
+                description: "提升生活品质的家居好物",
+                cover: "https://via.placeholder.com/300x200/2196F3/FFFFFF?text=家居",
+                videos: [
+                    { id: 4, title: "人体工学电脑椅", display: true },
+                    { id: 5, title: "智能空气净化器", display: true }
+                ]
+            },
+            {
+                id: 3,
+                name: "户外运动装备",
+                description: "专业户外运动装备推荐",
+                cover: "https://via.placeholder.com/300x200/FF9800/FFFFFF?text=户外",
+                videos: [
+                    { id: 6, title: "便携登山杖", display: true }
+                ]
+            }
+        ];
+
+        // DOM 元素引用
+        const loginButton = document.getElementById('loginButton');
+        const loginText = document.getElementById('loginText');
+        const backButton = document.getElementById('backButton');
+        const loginModal = document.getElementById('loginModal');
+        const videoModal = document.getElementById('videoModal');
+        const adminPanel = document.getElementById('adminPanel');
+        const profileSection = document.getElementById('profileSection');
+        const collectionGrid = document.getElementById('collectionGrid');
+        const collectionDetail = document.getElementById('collectionDetail');
+        const collectionVideoGrid = document.getElementById('collectionVideoGrid');
+        const adminCollectionList = document.getElementById('adminCollectionList');
+        const targetCollection = document.getElementById('targetCollection');
+        const modalVideoPlayer = document.getElementById('modalVideoPlayer');
+        const modalVideoTitle = document.getElementById('modalVideoTitle');
+        const bloggerAvatar = document.getElementById('bloggerAvatar');
+        const bloggerName = document.getElementById('bloggerName');
+        const currentBloggerName = document.getElementById('currentBloggerName');
+        const bloggerSignature = document.getElementById('bloggerSignature');
+        const editSignature = document.getElementById('editSignature');
+        const adminAvatarPreview = document.getElementById('adminAvatarPreview');
+        const editBloggerName = document.getElementById('editBloggerName');
+        const newVideoTitle = document.getElementById('newVideoTitle');
+        const newVideoFile = document.getElementById('newVideoFile');
+        const newCollectionName = document.getElementById('newCollectionName');
+        const newCollectionDescription = document.getElementById('newCollectionDescription');
+        const newCollectionCover = document.getElementById('newCollectionCover');
+        const collectionCover = document.getElementById('collectionCover');
+        const collectionTitle = document.getElementById('collectionTitle');
+        const collectionDescription = document.getElementById('collectionDescription');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const progressBar = document.getElementById('progressBar');
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await initDB();
+                await loadNextVideoId(); // 加载下一个视频ID
+                await loadInitialData();
+                initPage();
+            } catch (error) {
+                console.error('初始化失败:', error);
+                alert('数据库初始化失败，请刷新页面重试');
+            }
+        });
+
+        // 加载下一个视频ID
+        async function loadNextVideoId() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['counters'], 'readonly');
+                const store = transaction.objectStore('counters');
+                const request = store.get('videoId');
+                
+                request.onsuccess = () => {
+                    if (request.result) {
+                        nextVideoId = request.result.value;
+                    }
+                    resolve();
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 保存下一个视频ID
+        async function saveNextVideoId() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['counters'], 'readwrite');
+                const store = transaction.objectStore('counters');
+                const request = store.put({ name: 'videoId', value: nextVideoId });
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 生成唯一的视频ID
+        async function generateVideoId() {
+            const videoId = nextVideoId;
+            nextVideoId++;
+            await saveNextVideoId();
+            return videoId;
+        }
+
+        // 加载初始数据
+        async function loadInitialData() {
+            // 加载博主信息
+            const blogger = await getBloggerData();
+            if (blogger) {
+                bloggerData = blogger;
+            } else {
+                await saveBloggerData(bloggerData);
+            }
+            
+            // 加载合集数据
+            const collections = await getCollectionsData();
+            if (collections && collections.length > 0) {
+                collectionsData = collections;
+            } else {
+                for (const collection of collectionsData) {
+                    await saveCollection(collection);
+                }
+            }
+        }
+
+        // IndexedDB 操作函数
+        async function getBloggerData() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['blogger'], 'readonly');
+                const store = transaction.objectStore('blogger');
+                const request = store.get(1);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveBloggerData(data) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['blogger'], 'readwrite');
+                const store = transaction.objectStore('blogger');
+                const request = store.put(data);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function getCollectionsData() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['collections'], 'readonly');
+                const store = transaction.objectStore('collections');
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveCollection(collection) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['collections'], 'readwrite');
+                const store = transaction.objectStore('collections');
+                const request = store.put(collection);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function deleteCollectionFromDB(collectionId) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['collections'], 'readwrite');
+                const store = transaction.objectStore('collections');
+                const request = store.delete(collectionId);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveVideoFile(videoId, collectionId, file) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['videos'], 'readwrite');
+                const store = transaction.objectStore('videos');
+                const videoData = {
+                    id: videoId,
+                    collectionId: collectionId,
+                    file: file,
+                    timestamp: new Date().getTime()
+                };
+                const request = store.put(videoData);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function getVideoFile(videoId) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['videos'], 'readonly');
+                const store = transaction.objectStore('videos');
+                const request = store.get(videoId);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function deleteVideoFile(videoId) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['videos'], 'readwrite');
+                const store = transaction.objectStore('videos');
+                const request = store.delete(videoId);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 初始化页面
+        function initPage() {
+            // 设置博主信息
+            bloggerName.textContent = bloggerData.name;
+            currentBloggerName.textContent = bloggerData.name;
+            bloggerAvatar.src = bloggerData.avatar;
+            adminAvatarPreview.src = bloggerData.avatar;
+            bloggerSignature.innerHTML = bloggerData.signature;
+            editSignature.value = bloggerData.signature.replace(/<br>/g, '\n').replace(/<span class="contact">|<\/span>/g, '');
+            editBloggerName.value = bloggerData.name;
+            
+            // 渲染合集网格
+            renderCollectionGrid();
+            
+            // 设置返回按钮事件
+            backButton.onclick = showHomePage;
+        }
+
+        // ==================== 1. 登录与后台管理 ====================
+
+        /** 切换主页/后台界面 */
+        function toggleAdminView(showAdmin) {
+            if (showAdmin) {
+                // 切换到后台视图
+                profileSection.style.display = 'none';
+                collectionGrid.style.display = 'none';
+                collectionDetail.style.display = 'none';
+                backButton.style.display = 'none';
+                adminPanel.style.display = 'block';
+                loginText.textContent = '退出后台';
+                renderAdminCollectionList();
+                renderCollectionSelect();
+            } else {
+                // 切换到主页视图
+                profileSection.style.display = 'flex';
+                collectionGrid.style.display = 'grid';
+                collectionDetail.style.display = 'none';
+                backButton.style.display = 'none';
+                adminPanel.style.display = 'none';
+                loginText.textContent = '登 录';
+                renderCollectionGrid();
+            }
+        }
+
+        /** 登出操作 */
+        function logout() {
+            isLoggedIn = false;
+            alert("已成功退出后台。");
+            toggleAdminView(false);
+        }
+
+        /** 登录按钮点击事件处理 */
+        loginButton.onclick = function() {
+            if (isLoggedIn) {
+                logout();
+            } else {
+                loginModal.style.display = 'block';
+            }
+        }
+
+        /** 提交登录表单 */
+        document.getElementById('submitLogin').onclick = function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const message = document.getElementById('loginMessage');
+
+            if (username === ADMIN_USER && password === ADMIN_PASS) {
+                isLoggedIn = true;
+                loginModal.style.display = 'none';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                message.textContent = '';
+                alert("登录成功！进入后台管理界面。");
+                toggleAdminView(true);
+            } else {
+                message.textContent = '账号或密码错误！';
+            }
+        }
+
+        // ==================== 2. 后台管理功能实现 ====================
+
+        /** 保存博主名 */
+        async function saveBloggerName() {
+            const newName = editBloggerName.value.trim();
+            if (newName) {
+                // 更新博主数据
+                bloggerData.name = newName;
+                // 保存到数据库
+                await saveBloggerData(bloggerData);
+                
+                // 更新页面显示
+                bloggerName.textContent = newName;
+                currentBloggerName.textContent = newName;
+                editBloggerName.value = '';
+                alert('博主名更新成功！');
+            } else {
+                alert('请输入有效的博主名');
+            }
+        }
+        window.saveBloggerName = saveBloggerName;
+
+        /** 保存新头像 */
+        async function saveAvatar() {
+            const file = document.getElementById('uploadAvatar').files[0];
+            if (file) {
+                // 使用FileReader将图片转换为Base64
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const newAvatarUrl = e.target.result;
+                    
+                    // 更新博主数据
+                    bloggerData.avatar = newAvatarUrl;
+                    // 保存到数据库
+                    await saveBloggerData(bloggerData);
+                    
+                    // 更新页面显示
+                    bloggerAvatar.src = newAvatarUrl;
+                    adminAvatarPreview.src = newAvatarUrl;
+                    alert('头像更新成功！');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('请选择一个图片文件');
+            }
+        }
+        window.saveAvatar = saveAvatar;
+
+        /** 保存签名 */
+        async function saveSignature() {
+            const newSignature = editSignature.value.replace(/\n/g, '<br>');
+            // 更新博主数据
+            bloggerData.signature = newSignature;
+            // 保存到数据库
+            await saveBloggerData(bloggerData);
+            
+            // 更新页面显示
+            bloggerSignature.innerHTML = newSignature;
+            alert('签名更新成功！');
+        }
+        window.saveSignature = saveSignature;
+
+        /** 创建新合集 */
+        async function createNewCollection() {
+            const name = newCollectionName.value.trim();
+            const description = newCollectionDescription.value.trim();
+            const file = newCollectionCover.files[0];
+            
+            if (!name) {
+                alert('请输入合集名称');
+                return;
+            }
+            
+            if (!file) {
+                alert('请选择合集封面图片');
+                return;
+            }
+            
+            // 使用FileReader将图片转换为Base64
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const newCoverUrl = e.target.result;
+                const newCollectionId = collectionsData.length > 0 ? Math.max(...collectionsData.map(c => c.id)) + 1 : 1;
+                
+                // 添加新合集到数据
+                const newCollection = {
+                    id: newCollectionId,
+                    name: name,
+                    description: description,
+                    cover: newCoverUrl,
+                    videos: []
+                };
+                
+                collectionsData.push(newCollection);
+                
+                // 保存到数据库
+                await saveCollection(newCollection);
+                
+                // 清空表单
+                newCollectionName.value = '';
+                newCollectionDescription.value = '';
+                newCollectionCover.value = '';
+                
+                alert('合集创建成功！');
+                renderAdminCollectionList();
+                renderCollectionSelect();
+            };
+            reader.readAsDataURL(file);
+        }
+        window.createNewCollection = createNewCollection;
+
+        /** 上传新视频 */
+        async function uploadNewVideo() {
+            const title = newVideoTitle.value.trim();
+            const file = newVideoFile.files[0];
+            const collectionId = parseInt(targetCollection.value);
+            
+            if (!title) {
+                alert('请输入视频标题');
+                return;
+            }
+            
+            if (!file) {
+                alert('请选择视频文件');
+                return;
+            }
+            
+            if (!collectionId) {
+                alert('请选择目标合集');
+                return;
+            }
+            
+            // 显示上传进度
+            uploadProgress.style.display = 'block';
+            progressBar.style.width = '0%';
+            
+            try {
+                // 找到目标合集
+                const collection = collectionsData.find(c => c.id === collectionId);
+                if (collection) {
+                    // 生成唯一的视频ID
+                    const newVideoId = await generateVideoId();
+                    
+                    // 添加新视频到合集
+                    collection.videos.push({
+                        id: newVideoId,
+                        title: title,
+                        display: true
+                    });
+                    
+                    // 保存视频文件到IndexedDB
+                    await saveVideoFile(newVideoId, collectionId, file);
+                    
+                    // 更新合集数据
+                    await saveCollection(collection);
+                    
+                    // 隐藏上传进度
+                    uploadProgress.style.display = 'none';
+                    
+                    // 清空表单
+                    newVideoTitle.value = '';
+                    newVideoFile.value = '';
+                    
+                    alert('视频上传成功！');
+                    renderAdminCollectionList();
+                    renderCollectionGrid(); // 更新首页显示
+                }
+            } catch (error) {
+                console.error('上传失败:', error);
+                alert('视频上传失败，请重试');
+                uploadProgress.style.display = 'none';
+            }
+        }
+        window.uploadNewVideo = uploadNewVideo;
+
+        /** 渲染合集选择下拉框 */
+        function renderCollectionSelect() {
+            targetCollection.innerHTML = '<option value="">选择合集</option>';
+            collectionsData.forEach(collection => {
+                const option = document.createElement('option');
+                option.value = collection.id;
+                option.textContent = collection.name;
+                targetCollection.appendChild(option);
+            });
+        }
+
+        /** 渲染后台合集列表 */
+        function renderAdminCollectionList() {
+            adminCollectionList.innerHTML = '';
+            collectionsData.forEach(collection => {
+                const collectionItem = document.createElement('div');
+                collectionItem.className = 'collection-item';
+                
+                let collectionHTML = `
+                    <h4>
+                        <span>
+                            <input type="text" class="edit-input" value="${collection.name}" 
+                                onchange="updateCollectionName(${collection.id}, this.value)">
+                        </span>
+                        <span>
+                            <button onclick="deleteCollection(${collection.id})" class="danger">删除合集</button>
+                        </span>
+                    </h4>
+                    <p>
+                        <input type="text" class="edit-input" value="${collection.description}" 
+                            onchange="updateCollectionDescription(${collection.id}, this.value)" 
+                            style="width: 80%;">
+                    </p>
+                    <div class="video-list">
+                        <h5>视频列表 (${collection.videos.filter(v => v.display).length}/${collection.videos.length})</h5>
+                `;
+                
+                collection.videos.forEach(video => {
+                    collectionHTML += `
+                        <div class="video-item">
+                            <span>
+                                <input type="text" class="edit-input" value="${video.title}" 
+                                    onchange="updateVideoTitle(${collection.id}, ${video.id}, this.value)">
+                            </span>
+                            <span>
+                                <button class="${video.display ? 'danger' : ''}" 
+                                    onclick="toggleVideoStatus(${collection.id}, ${video.id})">
+                                    ${video.display ? '撤下' : '上架'}
+                                </button>
+                                <button class="danger" onclick="deleteVideo(${collection.id}, ${video.id})">删除</button>
+                            </span>
+                        </div>
+                    `;
+                });
+                
+                collectionHTML += `</div>`;
+                collectionItem.innerHTML = collectionHTML;
+                adminCollectionList.appendChild(collectionItem);
+            });
+        }
+
+        /** 更新合集名称 */
+        async function updateCollectionName(collectionId, newName) {
+            const collection = collectionsData.find(c => c.id === collectionId);
+            if (collection && newName.trim()) {
+                collection.name = newName.trim();
+                await saveCollection(collection);
+                renderCollectionSelect();
+                renderCollectionGrid(); // 更新首页显示
+            }
+        }
+        window.updateCollectionName = updateCollectionName;
+
+        /** 更新合集描述 */
+        async function updateCollectionDescription(collectionId, newDescription) {
+            const collection = collectionsData.find(c => c.id === collectionId);
+            if (collection) {
+                collection.description = newDescription;
+                await saveCollection(collection);
+            }
+        }
+        window.updateCollectionDescription = updateCollectionDescription;
+
+        /** 更新视频标题 */
+        async function updateVideoTitle(collectionId, videoId, newTitle) {
+            const collection = collectionsData.find(c => c.id === collectionId);
+            if (collection && newTitle.trim()) {
+                const video = collection.videos.find(v => v.id === videoId);
+                if (video) {
+                    video.title = newTitle.trim();
+                    await saveCollection(collection);
+                }
+            }
+        }
+        window.updateVideoTitle = updateVideoTitle;
+
+        /** 切换视频上架状态 */
+        async function toggleVideoStatus(collectionId, videoId) {
+            const collection = collectionsData.find(c => c.id === collectionId);
+            if (collection) {
+                const video = collection.videos.find(v => v.id === videoId);
+                if (video) {
+                    video.display = !video.display;
+                    await saveCollection(collection);
+                    alert(`视频 "${video.title}" 已${video.display ? '上架' : '撤下'}！`);
+                    renderAdminCollectionList();
+                    renderCollectionGrid(); // 更新首页显示
+                }
+            }
+        }
+        window.toggleVideoStatus = toggleVideoStatus;
+
+        /** 删除合集 */
+        async function deleteCollection(collectionId) {
+            if (confirm('确定要删除这个合集吗？此操作不可恢复！')) {
+                // 删除合集中的所有视频文件
+                const collection = collectionsData.find(c => c.id === collectionId);
+                if (collection) {
+                    for (const video of collection.videos) {
+                        await deleteVideoFile(video.id);
+                    }
+                }
+                
+                // 删除合集数据
+                collectionsData = collectionsData.filter(c => c.id !== collectionId);
+                await deleteCollectionFromDB(collectionId);
+                
+                renderAdminCollectionList();
+                renderCollectionSelect();
+                renderCollectionGrid(); // 更新首页显示
+                alert('合集已删除！');
+            }
+        }
+        window.deleteCollection = deleteCollection;
+
+        /** 删除视频 */
+        async function deleteVideo(collectionId, videoId) {
+            if (confirm('确定要删除这个视频吗？此操作不可恢复！')) {
+                const collection = collectionsData.find(c => c.id === collectionId);
+                if (collection) {
+                    // 删除视频文件
+                    await deleteVideoFile(videoId);
+                    
+                    // 删除视频数据
+                    collection.videos = collection.videos.filter(v => v.id !== videoId);
+                    await saveCollection(collection);
+                    
+                    renderAdminCollectionList();
+                    renderCollectionGrid(); // 更新首页显示
+                    alert('视频已删除！');
+                }
+            }
+        }
+        window.deleteVideo = deleteVideo;
+
+        // ==================== 3. 首页合集网格渲染与交互 ====================
+
+        /** 渲染首页合集网格 */
+        async function renderCollectionGrid() {
+            collectionGrid.innerHTML = '';
+            
+            for (const collection of collectionsData) {
+                const displayVideos = collection.videos.filter(v => v.display);
+                if (displayVideos.length === 0) continue; // 跳过没有上架视频的合集
+                
+                const card = document.createElement('div');
+                card.className = 'collection-card';
+                card.setAttribute('data-id', collection.id);
+                
+                // 使用本合集最新上传的视频作为封面
+                const latestVideo = displayVideos[displayVideos.length - 1];
+                
+                // 获取视频文件的URL
+                const videoData = await getVideoFile(latestVideo.id);
+                let videoUrl = '';
+                if (videoData && videoData.file) {
+                    videoUrl = URL.createObjectURL(videoData.file);
+                }
+                
+                card.innerHTML = `
+                    ${videoUrl ? 
+                        `<video src="${videoUrl}" preload="metadata" muted></video>` :
+                        `<div class="video-loading">视频加载中...</div>`
+                    }
+                    <div class="collection-info">
+                        <h3>${collection.name}</h3>
+                        <p>${collection.description}</p>
+                        <span class="video-count">${displayVideos.length}个视频</span>
+                    </div>
+                `;
+                
+                card.onclick = () => showCollectionDetail(collection.id);
+                collectionGrid.appendChild(card);
+            }
+        }
+
+        /** 显示合集详情页 */
+        async function showCollectionDetail(collectionId) {
+            const collection = collectionsData.find(c => c.id === collectionId);
+            if (collection) {
+                currentCollectionId = collectionId;
+                
+                // 更新合集详情页信息
+                collectionCover.src = collection.cover;
+                collectionTitle.textContent = collection.name;
+                collectionDescription.textContent = collection.description;
+                
+                // 渲染合集视频
+                await renderCollectionVideos(collection.videos.filter(v => v.display));
+                
+                // 切换显示
+                profileSection.style.display = 'none';
+                collectionGrid.style.display = 'none';
+                collectionDetail.style.display = 'block';
+                backButton.style.display = 'inline-block';
+            }
+        }
+
+        /** 渲染合集视频 */
+        async function renderCollectionVideos(videos) {
+            collectionVideoGrid.innerHTML = '';
+            
+            for (const video of videos) {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                
+                // 获取视频文件的URL
+                const videoData = await getVideoFile(video.id);
+                let videoUrl = '';
+                if (videoData && videoData.file) {
+                    videoUrl = URL.createObjectURL(videoData.file);
+                }
+                
+                card.innerHTML = `
+                    ${videoUrl ? 
+                        `<video src="${videoUrl}" preload="metadata" muted></video>` :
+                        `<div class="video-loading">视频加载中...</div>`
+                    }
+                    <div class="video-info">
+                        <h4>${video.title}</h4>
+                        <p>点击播放</p>
+                    </div>
+                `;
+                
+                if (videoUrl) {
+                    card.setAttribute('data-url', videoUrl);
+                    card.setAttribute('data-title', video.title);
+                    card.onclick = handleVideoClick;
+                }
+                
+                collectionVideoGrid.appendChild(card);
+            }
+        }
+
+        /** 显示首页 */
+        function showHomePage() {
+            profileSection.style.display = 'flex';
+            collectionGrid.style.display = 'grid';
+            collectionDetail.style.display = 'none';
+            backButton.style.display = 'none';
+            currentCollectionId = null;
+        }
+        window.showHomePage = showHomePage;
+
+        /** 视频卡片点击事件：弹出模态框播放 */
+        function handleVideoClick(event) {
+            const card = event.currentTarget;
+            const videoUrl = card.getAttribute('data-url');
+            const videoTitle = card.getAttribute('data-title');
+
+            modalVideoTitle.textContent = videoTitle;
+            modalVideoPlayer.src = videoUrl;
+            videoModal.style.display = 'block';
+        }
+
+        /** 关闭模态框 */
+        function closeModal(modalElement) {
+            modalElement.style.display = 'none';
+            // 如果是视频模态框，停止播放
+            if (modalElement.id === 'videoModal') {
+                modalVideoPlayer.pause();
+                modalVideoPlayer.currentTime = 0;
+            }
+        }
+
+        // 监听模态框关闭按钮和外部点击
+        document.querySelector('#videoModal .close-btn').onclick = () => closeModal(videoModal);
+        document.querySelector('#loginModal .login-close-btn').onclick = () => closeModal(loginModal);
+
+        window.onclick = function(event) {
+            if (event.target === videoModal) {
+                closeModal(videoModal);
+            }
+            if (event.target === loginModal) {
+                closeModal(loginModal);
+            }
+        }
+    </script>
+</body>
+</html>
